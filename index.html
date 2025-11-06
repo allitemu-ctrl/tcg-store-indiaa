@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><title>TCG Store India</title>
+<style>body{font-family:system-ui;background:#f7fafc;margin:0;padding:18px}#app{max-width:980px;margin:0 auto}h1{display:flex;justify-content:space-between;align-items:center}input,textarea,button{font:inherit} .grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:12px}.card{background:#fff;padding:10px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.06)}.prod{display:flex;gap:10px;align-items:center}.img{width:84px;height:84px;background:#eef2ff;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12px}.muted{color:#64748b;font-size:12px}button{cursor:pointer;border:0;padding:8px 10px;border-radius:6px} .add{background:#2563eb;color:#fff}.buy{background:#10b981;color:#fff;width:100%;margin-top:8px}.small{font-size:13px}</style>
+<div id=app>
+  <h1><div><strong>TCG Store India</strong><div class=muted>Anime • TCG Packs</div></div><input id=search placeholder="Search..." style="padding:8px;border-radius:8px;border:1px solid #e6e6e6"></h1>
+  <div class=grid>
+    <main>
+      <div class=card><h3>Products</h3><div id=list style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px"></div></div>
+    </main>
+    <aside>
+      <div class=card>
+        <h3>Cart</h3><div id=cart style="min-height:80px;margin-top:8px"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px"><b>Total</b><b id=total>₹0</b></div>
+        <div style="margin-top:10px">
+          <input id=name placeholder="Name" style="width:100%;padding:8px;margin-top:8px;border:1px solid #eee;border-radius:6px">
+          <input id=email placeholder="Email" style="width:100%;padding:8px;margin-top:8px;border:1px solid #eee;border-radius:6px">
+          <input id=phone placeholder="Phone" style="width:100%;padding:8px;margin-top:8px;border:1px solid #eee;border-radius:6px">
+          <textarea id=addr placeholder="Address" style="width:100%;padding:8px;margin-top:8px;border:1px solid #eee;border-radius:6px"></textarea>
+          <button id=order class=buy>Place Order (Demo)</button>
+          <div class=muted style="margin-top:8px;font-size:12px">Demo only — for real email/payments add backend.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+const P=[
+{ id:'n1',t:'Naruto Kayou Tier 2 Wave 7',p:50,cat:'Naruto',s:10},
+{ id:'n2',t:'Naruto Topps Pack',p:30,cat:'Naruto',s:8},
+{ id:'pk',t:'Pokemon - Korean Packs',p:0,cat:'Pokemon',s:0},
+{ id:'c1',t:'Cricket Attax 2012',p:20,cat:'Cricket',s:12},
+{ id:'b1',t:'Ben 10 Champions Pack',p:39,cat:'Ben10',s:6}
+];
+let cart=[];
+const el=id=>document.getElementById(id);
+function fmt(n){return'₹'+n}
+function render(){
+ const list=el('list');list.innerHTML='';
+ const q=el('search').value.toLowerCase();
+ P.filter(p=>!q||p.t.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)).forEach(p=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class=prod><div class=img>${p.cat}</div><div style="flex:1">
+  <div style="font-weight:600">${p.t}</div><div class=muted>${p.cat}</div></div>
+  <div style="text-align:right">${p.p?'<div style="font-weight:700">'+fmt(p.p)+'</div>':'<div class=muted>Price on request</div>'}
+  ${p.s>0?'<div style="margin-top:8px"><button data-id="'+p.id+'" class="add small">Add</button></div>':'<div class=muted style="margin-top:8px">Out of stock</div>'}
+  </div></div>`;
+  list.appendChild(d);
+ });
+ document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-id');const p=P.find(x=>x.id==id);if(p&&p.s>0){cart.push(p);renderCart()}})
+}
+function renderCart(){
+ const c=el('cart');c.innerHTML='';
+ cart.forEach((x,i)=>{const r=document.createElement('div');r.style.display='flex';r.style.justifyContent='space-between';r.style.marginTop='8px';
+ r.innerHTML=`<div><div style="font-weight:600">${x.t}</div><div class=muted>${x.cat}</div></div><div style="text-align:right">${x.p?fmt(x.p):'--'}<div><button data-rem="${i}" style="background:transparent;border:0;color:#ef4444;cursor:pointer">Remove</button></div></div>`;
+ c.appendChild(r);
+ });
+ el('total').innerText=fmt(cart.reduce((s,r)=>s+(r.p||0),0));
+ document.querySelectorAll('button[data-rem]').forEach(b=>b.onclick=()=>{cart.splice(+b.getAttribute('data-rem'),1);renderCart()});
+}
+el('search').addEventListener('input',render);
+el('order').onclick=()=>{const name=el('name').value.trim(),email=el('email').value.trim(); if(!name||!email||cart.length===0){alert('Name, Email and at least one item required');return;} const payload={customer:{name,email,phone:el('phone').value,addr:el('addr').value},items:cart.map(x=>x.t),total:cart.reduce((s,r)=>s+(r.p||0),0),time:Date.now()}; console.log('ORDER',payload); alert('Order placed (demo)\n'+JSON.stringify(payload)); cart=[];renderCart()};
+render();
+</script>
